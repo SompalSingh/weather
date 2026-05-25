@@ -1,0 +1,17 @@
+{
+  "name": "WeatherSphere",
+  "short_name": "Weather",
+  "description": "Modern glassmorphism weather app with real-time data",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#667eea",
+  "theme_color": "#667eea",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "https://openweathermap.org/img/wn/01d@2x.png",
+      "sizes": "100x100",
+      "type": "image/png"
+    }
+  ]
+}

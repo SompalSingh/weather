@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Modern Weather App - Get real-time weather information" />
+  <meta name="theme-color" content="#667eea" />
+  <title>Weather</title>
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Weather Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/weather-icons/2.0.10/css/weather-icons.min.css" />
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="light-mode" data-theme="clear">
+
+  <!-- Animated Background -->
+  <div class="bg-animation">
+    <div class="bg-layer bg-layer-1"></div>
+    <div class="bg-layer bg-layer-2"></div>
+    <div class="bg-layer bg-layer-3"></div>
+    <div class="particles" id="particles"></div>
+  </div>
+
+  <!-- App Container -->
+  <div class="app-container">
+
+    <!-- Header / Navbar -->
+    <header class="navbar">
+      <div class="nav-brand">
+        <i class="fas fa-cloud-sun nav-logo"></i>
+        <span class="brand-name">Weather</span>
+      </div>
+      <div class="nav-controls">
+        <button class="unit-toggle" id="unitToggle" title="Toggle temperature unit">
+          <span class="unit active" id="unitC">°C</span>
+          <span class="divider">/</span>
+          <span class="unit" id="unitF">°F</span>
+        </button>
+        <button class="theme-toggle" id="themeToggle" title="Toggle dark/light mode">
+          <i class="fas fa-moon" id="themeIcon"></i>
+        </button>
+        <button class="location-btn" id="locationBtn" title="Use my location">
+          <i class="fas fa-location-crosshairs"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Search Section -->
+    <section class="search-section">
+      <div class="search-container">
+        <div class="search-wrapper">
+          <i class="fas fa-search search-icon"></i>
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button class="search-btn" id="searchBtn">
+            <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+        <!-- Recent Searches -->
+        <div class="recent-searches" id="recentSearches" style="display:none;">
+          <div class="recent-header">
+            <span><i class="fas fa-history"></i> Recent Searches</span>
+            <button id="clearHistory" class="clear-btn">Clear All</button>
+          </div>
+          <ul id="recentList" class="recent-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Idle / Welcome State -->
+    <div class="idle-state" id="idleState" style="display:none;">
+      <div class="idle-card glass-card">
+        <i class="fas fa-cloud-sun idle-icon"></i>
+        <h2>Welcome to Weather</h2>
+        <p>Search for any city above, or tap <i class="fas fa-location-crosshairs"></i> to use your location.</p>
+      </div>
+    </div>
+
+    <!-- API Key Warning -->
+    <div class="apikey-warning" id="apikeyWarning" style="display:none;">
+      <div class="apikey-card glass-card">
+        <i class="fas fa-key apikey-icon"></i>
+        <h3>API Key Not Set</h3>
+        <p>Open <strong>script.js</strong> and replace <code>YOUR_API_KEY_HERE</code> with your free key from <strong>openweathermap.org</strong>.</p>
+        <p class="small-note">New keys take up to 2 hours to activate.</p>
+      </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="loader" id="loader">
+      <div class="spinner">
+        <div class="spinner-ring"></div>
+        <div class="spinner-ring"></div>
+        <div class="spinner-ring"></div>
+        <i class="fas fa-cloud-sun spinner-icon"></i>
+      </div>
+      <p class="loader-text">Fetching weather data...</p>
+    </div>
+
+    <!-- Error Message -->
+    <div class="error-message" id="errorMessage">
+      <div class="error-card">
+        <i class="fas fa-triangle-exclamation error-icon"></i>
+        <h3 id="errorTitle">City Not Found</h3>
+        <p id="errorDesc">Please check the city name and try again.</p>
+        <button class="retry-btn" id="retryBtn">Try Again</button>
+      </div>
+    </div>
+
+    <!-- Main Weather Content -->
+    <main class="weather-content" id="weatherContent" style="display:none;">
+
+      <!-- Current Weather Card -->
+      <section class="current-weather-card glass-card">
+        <div class="weather-header">
+          <div class="location-info">
+            <h1 class="city-name" id="cityName">—</h1>
+            <p class="country-date" id="countryDate">—</p>
+          </div>
+          <div class="weather-icon-wrap">
+            <img id="weatherIcon" src="" alt="Weather icon" class="weather-main-icon" />
+            <div class="icon-glow"></div>
+          </div>
+        </div>
+
+        <div class="temp-section">
+          <div class="temperature-wrap">
+            <span class="temperature" id="temperature">—</span>
+            <span class="temp-unit" id="tempUnitDisplay">°C</span>
+          </div>
+          <p class="weather-desc" id="weatherDesc">—</p>
+          <p class="feels-like">Feels like <span id="feelsLike">—</span></p>
+        </div>
+
+        <div class="weather-stats-grid">
+          <div class="stat-card">
+            <i class="fas fa-droplet stat-icon humidity-icon"></i>
+            <div class="stat-info">
+              <span class="stat-label">Humidity</span>
+              <span class="stat-value" id="humidity">—</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <i class="fas fa-wind stat-icon wind-icon"></i>
+            <div class="stat-info">
+              <span class="stat-label">Wind Speed</span>
+              <span class="stat-value" id="windSpeed">—</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <i class="fas fa-gauge-high stat-icon pressure-icon"></i>
+            <div class="stat-info">
+              <span class="stat-label">Pressure</span>
+              <span class="stat-value" id="pressure">—</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <i class="fas fa-eye stat-icon visibility-icon"></i>
+            <div class="stat-info">
+              <span class="stat-label">Visibility</span>
+              <span class="stat-value" id="visibility">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sun-times">
+          <div class="sun-item">
+            <i class="fas fa-sun sunrise-icon"></i>
+            <div>
+              <span class="sun-label">Sunrise</span>
+              <span class="sun-time" id="sunrise">—</span>
+            </div>
+          </div>
+          <div class="sun-divider"></div>
+          <div class="sun-item">
+            <i class="fas fa-moon sunset-icon"></i>
+            <div>
+              <span class="sun-label">Sunset</span>
+              <span class="sun-time" id="sunset">—</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Air Quality Index -->
+      <section class="aqi-section glass-card">
+        <div class="section-header">
+          <i class="fas fa-leaf"></i>
+          <h2>Air Quality Index</h2>
+        </div>
+        <div class="aqi-content">
+          <div class="aqi-value-wrap">
+            <div class="aqi-circle" id="aqiCircle">
+              <span class="aqi-number" id="aqiValue">—</span>
+              <span class="aqi-label-small">AQI</span>
+            </div>
+            <div class="aqi-info">
+              <span class="aqi-status" id="aqiStatus">—</span>
+              <span class="aqi-desc" id="aqiDesc">—</span>
+            </div>
+          </div>
+          <div class="aqi-pollutants" id="aqiPollutants"></div>
+        </div>
+      </section>
+
+      <!-- Hourly Forecast Slider -->
+      <section class="hourly-section glass-card">
+        <div class="section-header">
+          <i class="fas fa-clock"></i>
+          <h2>Hourly Forecast</h2>
+        </div>
+        <div class="hourly-slider-wrap">
+          <button class="slider-btn slider-prev" id="sliderPrev"><i class="fas fa-chevron-left"></i></button>
+          <div class="hourly-slider" id="hourlySlider"></div>
+          <button class="slider-btn slider-next" id="sliderNext"><i class="fas fa-chevron-right"></i></button>
+        </div>
+      </section>
+
+      <!-- 5-Day Forecast -->
+      <section class="forecast-section glass-card">
+        <div class="section-header">
+          <i class="fas fa-calendar-days"></i>
+          <h2>5-Day Forecast</h2>
+        </div>
+        <div class="forecast-grid" id="forecastGrid"></div>
+      </section>
+
+    </main>
+
+    <!-- Offline Banner -->
+    <div class="offline-banner" id="offlineBanner">
+      <i class="fas fa-wifi-slash"></i>
+      <span>You're offline. Showing cached data.</span>
+    </div>
+
+  </div><!-- end app-container -->
+
+  <script src="script.js"></script>
+</body>
+</html>
